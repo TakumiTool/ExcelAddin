@@ -1,0 +1,354 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ExcelTools アドイン マニフェスト（テンプレート）
+  {BASE_URL} は scripts\build-manifest.ps1 で公開先の URL（https://…、末尾スラッシュなし）に置き換える。
+-->
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+           xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
+           xsi:type="TaskPaneApp">
+  <Id>1f20b24e-8137-4ef9-aa93-a758236e8159</Id>
+  <Version>{VERSION}</Version>
+  <ProviderName>ExcelTools</ProviderName>
+  <DefaultLocale>ja-JP</DefaultLocale>
+  <DisplayName DefaultValue="Excel便利ツール"/>
+  <Description DefaultValue="PDF出力（日付付きファイル名）、画像のセル貼り付け、条件選択、結合セル対応コピペ、数式の参照先へのワープ。"/>
+  <IconUrl DefaultValue="{BASE_URL}/assets/logo-32.png"/>
+  <HighResolutionIconUrl DefaultValue="{BASE_URL}/assets/logo-64.png"/>
+  <SupportUrl DefaultValue="{BASE_URL}/taskpane.html"/>
+  <Hosts>
+    <Host Name="Workbook"/>
+  </Hosts>
+  <Requirements>
+    <Sets DefaultMinVersion="1.1">
+      <Set Name="SharedRuntime" MinVersion="1.1"/>
+      <Set Name="ExcelApi" MinVersion="1.13"/>
+    </Sets>
+  </Requirements>
+  <DefaultSettings>
+    <SourceLocation DefaultValue="{BASE_URL}/taskpane.html"/>
+  </DefaultSettings>
+  <Permissions>ReadWriteDocument</Permissions>
+
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <Hosts>
+      <Host xsi:type="Workbook">
+        <Runtimes>
+          <Runtime resid="Taskpane.Url" lifetime="long"/>
+        </Runtimes>
+        <DesktopFormFactor>
+          <GetStarted>
+            <Title resid="GetStarted.Title"/>
+            <Description resid="GetStarted.Description"/>
+            <LearnMoreUrl resid="Taskpane.Url"/>
+          </GetStarted>
+          <FunctionFile resid="Taskpane.Url"/>
+
+          <ExtensionPoint xsi:type="PrimaryCommandSurface">
+            <CustomTab id="ET.Tab">
+
+              <!-- PDF -->
+              <Group id="ET.GrpPdf">
+                <Label resid="Grp.Pdf"/>
+                <Icon>
+                  <bt:Image size="16" resid="Icon.pdf.16"/>
+                  <bt:Image size="32" resid="Icon.pdf.32"/>
+                  <bt:Image size="80" resid="Icon.pdf.80"/>
+                </Icon>
+                <Control xsi:type="Button" id="ET.Pdf">
+                  <Label resid="Btn.Pdf"/>
+                  <Supertip><Title resid="Btn.Pdf"/><Description resid="Tip.Pdf"/></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.pdf.16"/>
+                    <bt:Image size="32" resid="Icon.pdf.32"/>
+                    <bt:Image size="80" resid="Icon.pdf.80"/>
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>openPdf</FunctionName></Action>
+                </Control>
+              </Group>
+
+              <!-- 画像 -->
+              <Group id="ET.GrpImage">
+                <Label resid="Grp.Image"/>
+                <Icon>
+                  <bt:Image size="16" resid="Icon.image.16"/>
+                  <bt:Image size="32" resid="Icon.image.32"/>
+                  <bt:Image size="80" resid="Icon.image.80"/>
+                </Icon>
+                <Control xsi:type="Button" id="ET.Image">
+                  <Label resid="Btn.Image"/>
+                  <Supertip><Title resid="Btn.Image"/><Description resid="Tip.Image"/></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.image.16"/>
+                    <bt:Image size="32" resid="Icon.image.32"/>
+                    <bt:Image size="80" resid="Icon.image.80"/>
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>openImage</FunctionName></Action>
+                </Control>
+              </Group>
+
+              <!-- 条件選択 -->
+              <Group id="ET.GrpSelect">
+                <Label resid="Grp.Select"/>
+                <Icon>
+                  <bt:Image size="16" resid="Icon.formulas.16"/>
+                  <bt:Image size="32" resid="Icon.formulas.32"/>
+                  <bt:Image size="80" resid="Icon.formulas.80"/>
+                </Icon>
+                <Control xsi:type="Button" id="ET.SelFormulas">
+                  <Label resid="Btn.SelFormulas"/>
+                  <Supertip><Title resid="Btn.SelFormulas"/><Description resid="Tip.SelFormulas"/></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.formulas.16"/>
+                    <bt:Image size="32" resid="Icon.formulas.32"/>
+                    <bt:Image size="80" resid="Icon.formulas.80"/>
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>selFormulas</FunctionName></Action>
+                </Control>
+                <Control xsi:type="Button" id="ET.SelBlanks">
+                  <Label resid="Btn.SelBlanks"/>
+                  <Supertip><Title resid="Btn.SelBlanks"/><Description resid="Tip.SelBlanks"/></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.blanks.16"/>
+                    <bt:Image size="32" resid="Icon.blanks.32"/>
+                    <bt:Image size="80" resid="Icon.blanks.80"/>
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>selBlanks</FunctionName></Action>
+                </Control>
+                <Control xsi:type="Button" id="ET.SelColored">
+                  <Label resid="Btn.SelColored"/>
+                  <Supertip><Title resid="Btn.SelColored"/><Description resid="Tip.SelColored"/></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.colored.16"/>
+                    <bt:Image size="32" resid="Icon.colored.32"/>
+                    <bt:Image size="80" resid="Icon.colored.80"/>
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>selColored</FunctionName></Action>
+                </Control>
+                <Control xsi:type="Button" id="ET.SelSameFill">
+                  <Label resid="Btn.SelSameFill"/>
+                  <Supertip><Title resid="Btn.SelSameFill"/><Description resid="Tip.SelSameFill"/></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.samefill.16"/>
+                    <bt:Image size="32" resid="Icon.samefill.32"/>
+                    <bt:Image size="80" resid="Icon.samefill.80"/>
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>selSameFill</FunctionName></Action>
+                </Control>
+                <Control xsi:type="Button" id="ET.SelSameFontColor">
+                  <Label resid="Btn.SelSameFontColor"/>
+                  <Supertip><Title resid="Btn.SelSameFontColor"/><Description resid="Tip.SelSameFontColor"/></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.fontcolor.16"/>
+                    <bt:Image size="32" resid="Icon.fontcolor.32"/>
+                    <bt:Image size="80" resid="Icon.fontcolor.80"/>
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>selSameFontColor</FunctionName></Action>
+                </Control>
+                <Control xsi:type="Button" id="ET.SelSameFontSize">
+                  <Label resid="Btn.SelSameFontSize"/>
+                  <Supertip><Title resid="Btn.SelSameFontSize"/><Description resid="Tip.SelSameFontSize"/></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.fontsize.16"/>
+                    <bt:Image size="32" resid="Icon.fontsize.32"/>
+                    <bt:Image size="80" resid="Icon.fontsize.80"/>
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>selSameFontSize</FunctionName></Action>
+                </Control>
+              </Group>
+
+              <!-- 結合セル対応コピペ -->
+              <Group id="ET.GrpPaste">
+                <Label resid="Grp.Paste"/>
+                <Icon>
+                  <bt:Image size="16" resid="Icon.paste.16"/>
+                  <bt:Image size="32" resid="Icon.paste.32"/>
+                  <bt:Image size="80" resid="Icon.paste.80"/>
+                </Icon>
+                <Control xsi:type="Button" id="ET.Copy">
+                  <Label resid="Btn.Copy"/>
+                  <Supertip><Title resid="Btn.Copy"/><Description resid="Tip.Copy"/></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.copy.16"/>
+                    <bt:Image size="32" resid="Icon.copy.32"/>
+                    <bt:Image size="80" resid="Icon.copy.80"/>
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>mergeCopy</FunctionName></Action>
+                </Control>
+                <Control xsi:type="Menu" id="ET.PasteMenu">
+                  <Label resid="Btn.Paste"/>
+                  <Supertip><Title resid="Btn.Paste"/><Description resid="Tip.Paste"/></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.paste.16"/>
+                    <bt:Image size="32" resid="Icon.paste.32"/>
+                    <bt:Image size="80" resid="Icon.paste.80"/>
+                  </Icon>
+                  <Items>
+                    <Item id="ET.PasteH">
+                      <Label resid="Btn.PasteH"/>
+                      <Supertip><Title resid="Btn.PasteH"/><Description resid="Tip.PasteH"/></Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Icon.pasteh.16"/>
+                        <bt:Image size="32" resid="Icon.pasteh.32"/>
+                        <bt:Image size="80" resid="Icon.pasteh.80"/>
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction"><FunctionName>pasteHorizontal</FunctionName></Action>
+                    </Item>
+                    <Item id="ET.PasteV">
+                      <Label resid="Btn.PasteV"/>
+                      <Supertip><Title resid="Btn.PasteV"/><Description resid="Tip.PasteV"/></Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Icon.pastev.16"/>
+                        <bt:Image size="32" resid="Icon.pastev.32"/>
+                        <bt:Image size="80" resid="Icon.pastev.80"/>
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction"><FunctionName>pasteVertical</FunctionName></Action>
+                    </Item>
+                  </Items>
+                </Control>
+                <Control xsi:type="Button" id="ET.UndoPaste">
+                  <Label resid="Btn.UndoPaste"/>
+                  <Supertip><Title resid="Btn.UndoPaste"/><Description resid="Tip.UndoPaste"/></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.undo.16"/>
+                    <bt:Image size="32" resid="Icon.undo.32"/>
+                    <bt:Image size="80" resid="Icon.undo.80"/>
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>undoPaste</FunctionName></Action>
+                </Control>
+              </Group>
+
+              <!-- 数式の参照先 -->
+              <Group id="ET.GrpWarp">
+                <Label resid="Grp.Warp"/>
+                <Icon>
+                  <bt:Image size="16" resid="Icon.warp.16"/>
+                  <bt:Image size="32" resid="Icon.warp.32"/>
+                  <bt:Image size="80" resid="Icon.warp.80"/>
+                </Icon>
+                <Control xsi:type="Button" id="ET.Warp">
+                  <Label resid="Btn.Warp"/>
+                  <Supertip><Title resid="Btn.Warp"/><Description resid="Tip.Warp"/></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.warp.16"/>
+                    <bt:Image size="32" resid="Icon.warp.32"/>
+                    <bt:Image size="80" resid="Icon.warp.80"/>
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>warp</FunctionName></Action>
+                </Control>
+                <Control xsi:type="Button" id="ET.WarpBack">
+                  <Label resid="Btn.WarpBack"/>
+                  <Supertip><Title resid="Btn.WarpBack"/><Description resid="Tip.WarpBack"/></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.back.16"/>
+                    <bt:Image size="32" resid="Icon.back.32"/>
+                    <bt:Image size="80" resid="Icon.back.80"/>
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction"><FunctionName>warpBack</FunctionName></Action>
+                </Control>
+              </Group>
+
+              <Label resid="Tab.Label"/>
+            </CustomTab>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+    </Hosts>
+
+    <Resources>
+      <bt:Images>
+        <bt:Image id="Icon.pdf.16" DefaultValue="{BASE_URL}/assets/pdf-16.png"/>
+        <bt:Image id="Icon.pdf.32" DefaultValue="{BASE_URL}/assets/pdf-32.png"/>
+        <bt:Image id="Icon.pdf.80" DefaultValue="{BASE_URL}/assets/pdf-80.png"/>
+        <bt:Image id="Icon.image.16" DefaultValue="{BASE_URL}/assets/image-16.png"/>
+        <bt:Image id="Icon.image.32" DefaultValue="{BASE_URL}/assets/image-32.png"/>
+        <bt:Image id="Icon.image.80" DefaultValue="{BASE_URL}/assets/image-80.png"/>
+        <bt:Image id="Icon.formulas.16" DefaultValue="{BASE_URL}/assets/formulas-16.png"/>
+        <bt:Image id="Icon.formulas.32" DefaultValue="{BASE_URL}/assets/formulas-32.png"/>
+        <bt:Image id="Icon.formulas.80" DefaultValue="{BASE_URL}/assets/formulas-80.png"/>
+        <bt:Image id="Icon.blanks.16" DefaultValue="{BASE_URL}/assets/blanks-16.png"/>
+        <bt:Image id="Icon.blanks.32" DefaultValue="{BASE_URL}/assets/blanks-32.png"/>
+        <bt:Image id="Icon.blanks.80" DefaultValue="{BASE_URL}/assets/blanks-80.png"/>
+        <bt:Image id="Icon.colored.16" DefaultValue="{BASE_URL}/assets/colored-16.png"/>
+        <bt:Image id="Icon.colored.32" DefaultValue="{BASE_URL}/assets/colored-32.png"/>
+        <bt:Image id="Icon.colored.80" DefaultValue="{BASE_URL}/assets/colored-80.png"/>
+        <bt:Image id="Icon.samefill.16" DefaultValue="{BASE_URL}/assets/samefill-16.png"/>
+        <bt:Image id="Icon.samefill.32" DefaultValue="{BASE_URL}/assets/samefill-32.png"/>
+        <bt:Image id="Icon.samefill.80" DefaultValue="{BASE_URL}/assets/samefill-80.png"/>
+        <bt:Image id="Icon.fontcolor.16" DefaultValue="{BASE_URL}/assets/fontcolor-16.png"/>
+        <bt:Image id="Icon.fontcolor.32" DefaultValue="{BASE_URL}/assets/fontcolor-32.png"/>
+        <bt:Image id="Icon.fontcolor.80" DefaultValue="{BASE_URL}/assets/fontcolor-80.png"/>
+        <bt:Image id="Icon.fontsize.16" DefaultValue="{BASE_URL}/assets/fontsize-16.png"/>
+        <bt:Image id="Icon.fontsize.32" DefaultValue="{BASE_URL}/assets/fontsize-32.png"/>
+        <bt:Image id="Icon.fontsize.80" DefaultValue="{BASE_URL}/assets/fontsize-80.png"/>
+        <bt:Image id="Icon.copy.16" DefaultValue="{BASE_URL}/assets/copy-16.png"/>
+        <bt:Image id="Icon.copy.32" DefaultValue="{BASE_URL}/assets/copy-32.png"/>
+        <bt:Image id="Icon.copy.80" DefaultValue="{BASE_URL}/assets/copy-80.png"/>
+        <bt:Image id="Icon.paste.16" DefaultValue="{BASE_URL}/assets/paste-16.png"/>
+        <bt:Image id="Icon.paste.32" DefaultValue="{BASE_URL}/assets/paste-32.png"/>
+        <bt:Image id="Icon.paste.80" DefaultValue="{BASE_URL}/assets/paste-80.png"/>
+        <bt:Image id="Icon.pasteh.16" DefaultValue="{BASE_URL}/assets/pasteh-16.png"/>
+        <bt:Image id="Icon.pasteh.32" DefaultValue="{BASE_URL}/assets/pasteh-32.png"/>
+        <bt:Image id="Icon.pasteh.80" DefaultValue="{BASE_URL}/assets/pasteh-80.png"/>
+        <bt:Image id="Icon.pastev.16" DefaultValue="{BASE_URL}/assets/pastev-16.png"/>
+        <bt:Image id="Icon.pastev.32" DefaultValue="{BASE_URL}/assets/pastev-32.png"/>
+        <bt:Image id="Icon.pastev.80" DefaultValue="{BASE_URL}/assets/pastev-80.png"/>
+        <bt:Image id="Icon.undo.16" DefaultValue="{BASE_URL}/assets/undo-16.png"/>
+        <bt:Image id="Icon.undo.32" DefaultValue="{BASE_URL}/assets/undo-32.png"/>
+        <bt:Image id="Icon.undo.80" DefaultValue="{BASE_URL}/assets/undo-80.png"/>
+        <bt:Image id="Icon.warp.16" DefaultValue="{BASE_URL}/assets/warp-16.png"/>
+        <bt:Image id="Icon.warp.32" DefaultValue="{BASE_URL}/assets/warp-32.png"/>
+        <bt:Image id="Icon.warp.80" DefaultValue="{BASE_URL}/assets/warp-80.png"/>
+        <bt:Image id="Icon.back.16" DefaultValue="{BASE_URL}/assets/back-16.png"/>
+        <bt:Image id="Icon.back.32" DefaultValue="{BASE_URL}/assets/back-32.png"/>
+        <bt:Image id="Icon.back.80" DefaultValue="{BASE_URL}/assets/back-80.png"/>
+      </bt:Images>
+      <bt:Urls>
+        <bt:Url id="Taskpane.Url" DefaultValue="{BASE_URL}/taskpane.html"/>
+      </bt:Urls>
+      <bt:ShortStrings>
+        <bt:String id="Tab.Label" DefaultValue="便利ツール"/>
+        <bt:String id="GetStarted.Title" DefaultValue="Excel便利ツールを読み込みました"/>
+        <bt:String id="Grp.Pdf" DefaultValue="PDF"/>
+        <bt:String id="Grp.Image" DefaultValue="画像"/>
+        <bt:String id="Grp.Select" DefaultValue="条件選択"/>
+        <bt:String id="Grp.Paste" DefaultValue="結合セル対応コピペ"/>
+        <bt:String id="Grp.Warp" DefaultValue="数式の参照先"/>
+        <bt:String id="Btn.Pdf" DefaultValue="PDF出力"/>
+        <bt:String id="Btn.Image" DefaultValue="画像貼り付け"/>
+        <bt:String id="Btn.SelFormulas" DefaultValue="数式"/>
+        <bt:String id="Btn.SelBlanks" DefaultValue="空白セル"/>
+        <bt:String id="Btn.SelColored" DefaultValue="色付き"/>
+        <bt:String id="Btn.SelSameFill" DefaultValue="同じ背景色"/>
+        <bt:String id="Btn.SelSameFontColor" DefaultValue="同じ文字色"/>
+        <bt:String id="Btn.SelSameFontSize" DefaultValue="同じ文字サイズ"/>
+        <bt:String id="Btn.Copy" DefaultValue="コピー"/>
+        <bt:String id="Btn.Paste" DefaultValue="順番に貼り付け"/>
+        <bt:String id="Btn.PasteH" DefaultValue="横方向の順に貼り付け"/>
+        <bt:String id="Btn.PasteV" DefaultValue="縦方向の順に貼り付け"/>
+        <bt:String id="Btn.UndoPaste" DefaultValue="元に戻す"/>
+        <bt:String id="Btn.Warp" DefaultValue="参照先へワープ"/>
+        <bt:String id="Btn.WarpBack" DefaultValue="戻る"/>
+      </bt:ShortStrings>
+      <bt:LongStrings>
+        <bt:String id="GetStarted.Description" DefaultValue="［便利ツール］タブから各機能を使えます。"/>
+        <bt:String id="Tip.Pdf" DefaultValue="ブック・アクティブシート・選択範囲を PDF に保存します。ファイル名の先頭に日付を自動で付けられます。"/>
+        <bt:String id="Tip.Image" DefaultValue="作業ウィンドウに画像をドラッグ＆ドロップすると、選択セルに合わせて貼り付けます。"/>
+        <bt:String id="Tip.SelFormulas" DefaultValue="数式が入ったセルを選択します。範囲を選択していればその中から探します。"/>
+        <bt:String id="Tip.SelBlanks" DefaultValue="空白セルを選択します。範囲を選択していればその中から探します。"/>
+        <bt:String id="Tip.SelColored" DefaultValue="背景色が設定されているセルを選択します。"/>
+        <bt:String id="Tip.SelSameFill" DefaultValue="アクティブセルと同じ背景色のセルを選択します。"/>
+        <bt:String id="Tip.SelSameFontColor" DefaultValue="アクティブセルと同じ文字色のセルを選択します。"/>
+        <bt:String id="Tip.SelSameFontSize" DefaultValue="アクティブセルと同じ文字サイズのセルを選択します。"/>
+        <bt:String id="Tip.Copy" DefaultValue="選択範囲の値をコピーします。結合セルは 1 つの値として扱います。"/>
+        <bt:String id="Tip.Paste" DefaultValue="コピーした値を、結合セルを 1 マスとして順番に格納します。1 セルだけ選んだ場合はコピー元の形のまま展開します。"/>
+        <bt:String id="Tip.PasteH" DefaultValue="左から右、次の行へ、の順で格納します。"/>
+        <bt:String id="Tip.PasteV" DefaultValue="上から下、次の列へ、の順で格納します。"/>
+        <bt:String id="Tip.UndoPaste" DefaultValue="直前の「順番に貼り付け」を取り消します。"/>
+        <bt:String id="Tip.Warp" DefaultValue="アクティブセルの数式が参照しているセルへ移動します。参照先が複数あるときは一覧から選べます（別シート対応）。"/>
+        <bt:String id="Tip.WarpBack" DefaultValue="ワープする前のセルへ戻ります。"/>
+      </bt:LongStrings>
+    </Resources>
+  </VersionOverrides>
+</OfficeApp>

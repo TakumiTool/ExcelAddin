@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Excel便利ツール</title>
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <link rel="stylesheet" href="taskpane.css">
+</head>
+<body>
+  <nav class="tabs" aria-label="機能">
+    <button type="button" class="tab" data-view="pdf">PDF</button>
+    <button type="button" class="tab" data-view="image">画像</button>
+    <button type="button" class="tab" data-view="select">条件選択</button>
+    <button type="button" class="tab" data-view="paste">コピペ</button>
+    <button type="button" class="tab" data-view="warp">参照先</button>
+  </nav>
+
+  <main>
+    <!-- PDF出力 -->
+    <section class="view" id="view-pdf">
+      <h2>PDF出力</h2>
+      <fieldset>
+        <legend>出力対象</legend>
+        <label><input type="radio" name="pdf-target" value="book" checked> ブック全体</label>
+        <label><input type="radio" name="pdf-target" value="sheet"> アクティブシートのみ</label>
+        <label><input type="radio" name="pdf-target" value="selection"> 選択範囲</label>
+      </fieldset>
+      <label class="check"><input type="checkbox" id="pdf-usedate"> ファイル名の先頭に日付を付ける</label>
+      <div class="row">
+        <label for="pdf-datefmt">日付の書式</label>
+        <input type="text" id="pdf-datefmt" value="yyyymmdd" class="w-md">
+        <label for="pdf-sep">区切り</label>
+        <input type="text" id="pdf-sep" value="_" class="w-xs">
+      </div>
+      <p class="hint">書式：yyyy 年 / mm 月 / dd 日 / hh 時 / nn 分（例：yyyy-mm-dd、yyyy年m月d日）</p>
+      <div class="row">
+        <label for="pdf-name">ファイル名</label>
+        <input type="text" id="pdf-name" class="grow">
+        <button type="button" id="pdf-reset-name" class="small" title="ブック名に戻す">↺</button>
+      </div>
+      <p class="preview">保存名：<strong id="pdf-preview"></strong></p>
+      <button type="button" id="pdf-export" class="primary">PDF を保存</button>
+      <p class="hint">保存先を選ぶ画面が出ない環境では、ダウンロード フォルダーに保存されます。</p>
+    </section>
+
+    <!-- 画像貼り付け -->
+    <section class="view" id="view-image" hidden>
+      <h2>画像貼り付け</h2>
+      <div id="drop-zone" class="drop-zone" tabindex="0">
+        <div class="drop-icon">⬇</div>
+        <div>ここに画像をドラッグ＆ドロップ</div>
+        <div class="hint">選択中のセルに合わせて貼り付けます（Ctrl+V も可）</div>
+      </div>
+      <button type="button" id="img-pick">ファイルを選んで貼り付け…</button>
+      <input type="file" id="img-file" accept="image/*,.svg" multiple hidden>
+      <div class="row">
+        <label for="img-fit">サイズ</label>
+        <select id="img-fit" class="grow">
+          <option value="keep">セルに合わせる（縦横比を維持）</option>
+          <option value="stretch">セルいっぱいに引き伸ばす</option>
+          <option value="none">元のサイズのまま配置</option>
+        </select>
+      </div>
+      <div class="row">
+        <label for="img-pad">余白 (pt)</label>
+        <input type="number" id="img-pad" min="0" step="1" value="2" class="w-sm">
+      </div>
+      <div class="row">
+        <label for="img-next">次の貼り付け先</label>
+        <select id="img-next" class="grow">
+          <option value="down">下のセルへ</option>
+          <option value="right">右のセルへ</option>
+          <option value="none">移動しない</option>
+        </select>
+      </div>
+      <p class="hint">複数の画像をまとめてドロップすると、下（または右）のセルへ順に配置します。結合セルにも合わせます。</p>
+    </section>
+
+    <!-- 条件選択 -->
+    <section class="view" id="view-select" hidden>
+      <h2>条件選択</h2>
+      <p class="hint">範囲を選択していればその中から、1 セルだけならシート全体から探します。「同じ〜」はアクティブセルが基準です。</p>
+      <div class="grid">
+        <button type="button" data-select="formulas">数式</button>
+        <button type="button" data-select="blanks">空白セル</button>
+        <button type="button" data-select="colored">色付き</button>
+        <button type="button" data-select="sameFill">同じ背景色</button>
+        <button type="button" data-select="sameFontColor">同じ文字色</button>
+        <button type="button" data-select="sameFontSize">同じ文字サイズ</button>
+      </div>
+    </section>
+
+    <!-- 結合セル対応コピペ -->
+    <section class="view" id="view-paste" hidden>
+      <h2>結合セル対応コピペ</h2>
+      <ol class="steps">
+        <li>コピー元を選んで［コピー］</li>
+        <li>貼り付け先を選んで［順番に貼り付け］</li>
+      </ol>
+      <div class="row">
+        <button type="button" id="paste-copy">コピー</button>
+        <button type="button" id="paste-run" class="primary">順番に貼り付け</button>
+        <button type="button" id="paste-undo">元に戻す</button>
+      </div>
+      <label class="check"><input type="checkbox" id="paste-vertical"> 縦方向の順（列ごと）で格納する</label>
+      <p class="hint">結合セルは 1 マスとして扱います。範囲を選んで貼ると、その範囲に順番に入ります。1 セルだけ選んで貼ると、コピー元の形のまま展開します。非表示の行・列は飛ばします。</p>
+      <details>
+        <summary>ほかのアプリの値を貼り付ける</summary>
+        <textarea id="paste-text" rows="5" placeholder="ここに Ctrl+V で値を貼り付け（タブ・改行区切り）"></textarea>
+        <button type="button" id="paste-from-text">このテキストを順番に貼り付け</button>
+      </details>
+    </section>
+
+    <!-- 参照先へワープ -->
+    <section class="view" id="view-warp" hidden>
+      <h2>数式の参照先へワープ</h2>
+      <div class="row">
+        <button type="button" id="warp-run" class="primary">参照先へワープ</button>
+        <button type="button" id="warp-back">戻る</button>
+      </div>
+      <p id="warp-formula" class="formula"></p>
+      <ul id="warp-list" class="ref-list"></ul>
+      <button type="button" id="warp-origin">元のセルへ</button>
+    </section>
+  </main>
+
+  <div id="status" class="status" role="status" aria-live="polite" hidden></div>
+
+  <script src="logic.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

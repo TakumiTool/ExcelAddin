@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><meta charset="UTF-8"><title>logic tests</title></head>
+<body>
+<pre id="out"></pre>
+<script src="../web/logic.js"></script>
+<script>
+(function () {
+  const out = [];
+  let fail = 0;
+  const eq = (name, actual, expected) => {
+    const a = JSON.stringify(actual), e = JSON.stringify(expected);
+    if (a === e) out.push('PASS ' + name);
+    else { fail++; out.push('FAIL ' + name + '\n   expected ' + e + '\n   actual   ' + a); }
+  };
+  const R = (a) => XL.parseRect(a);
+  const cells = (list) => list.map((p) => XL.cellAddress(p.r, p.c));
+
+  try {
+    // アドレス
+    eq('colToLetters', [0, 25, 26, 701, 702, 16383].map(XL.colToLetters), ['A', 'Z', 'AA', 'ZZ', 'AAA', 'XFD']);
+    eq('lettersToCol', ['A', 'Z', 'AA', 'XFD'].map(XL.lettersToCol), [0, 25, 26, 16383]);
+    eq('parseRect cell', R('$B$3'), { r0: 2, c0: 1, r1: 2, c1: 1 });
+    eq('parseRect range', R('C5:A1'), { r0: 0, c0: 0, r1: 4, c1: 2 });
+    eq('parseRect column', R('B:C'), { r0: 0, c0: 1, r1: 1048575, c1: 2 });
+    eq('parseRect row', R('3:4'), { r0: 2, c0: 0, r1: 3, c1: 16383 });
+    eq('rectToAddress', [XL.rectToAddress(R('B2')), XL.rectToAddress(R('B2:D4'))], ['B2', 'B2:D4']);
+    eq('splitSheetAddress quoted', XL.splitSheetAddress("'It''s, ok'!$A$1:$B$2"), { sheet: "It's, ok", address: '$A$1:$B$2' });
+    eq('splitSheetAddress plain', XL.splitSheetAddress('A1'), { sheet: null, address: 'A1' });
+    eq('splitAddressList', XL.splitAddressList("Sheet1!A1:B2, 'a,b'!C3,Sheet1!D4"), ['Sheet1!A1:B2', "'a,b'!C3", 'Sheet1!D4']);
+    eq('rectsFromAddressList', XL.rectsFromAddressList('Sheet1!A1:B2,Sheet1!D4'), [R('A1:B2'), R('D4')]);
+    eq('intersect', [XL.intersect(R('A1:C3'), R('B2:E5')), XL.intersect(R('A1'), R('C3'))], [R('B2:C3'), null]);
+
+    // 日付・ファイル名
+    const d = new Date(2026, 11, 4, 9, 5, 7);
+    eq('formatDate', [XL.formatDate(d, 'yyyymmdd'), XL.formatDate(d, 'yyyy-mm-dd_hhnn'), XL.formatDate(d, 'yyyy年m月d日'), XL.formatDate(d, 'yymmdd')],
+      ['20261204', '2026-12-04_0905', '2026年12月4日', '261204']);
+    eq('buildPdfFileName', [
+      XL.buildPdfFileName('報告書', true, 'yyyymmdd', '_', d),
+      XL.buildPdfFileName('a/b:c.pdf', false, '', '', d),
+      XL.buildPdfFileName('', true, 'yyyy-mm-dd', '_', d),
+      XL.buildPdfFileName('x', true, '', '', d),
+    ], ['20261204_報告書.pdf', 'a_b_c.pdf', '2026-12-04.pdf', '20261204x.pdf']);
+    eq('stripExtension', [XL.stripExtension('Book1.xlsx'), XL.stripExtension('a.b.xlsm'), XL.stripExtension('noext')], ['Book1', 'a.b', 'noext']);
+
+    // TSV
+    eq('parseTsv', XL.parseTsv('a\tb\r\nc\td\r\n'), [['a', 'b'], ['c', 'd']]);
+    eq('parseTsv quoted', XL.parseTsv('"x\ny"\tz\n"q""r"\n'), [['x\ny', 'z'], ['q"r']]);
+    eq('parseTsv blanks', XL.parseTsv('\t\n1\n'), [['', ''], ['1']]);
+    eq('toTsv roundtrip', XL.parseTsv(XL.toTsv([['a\tb', 'c'], ['"d', '']])), [['a\tb', 'c'], ['"d', '']]);
+    eq('needsQuote', ['007', '1,234', '-5', '=A1', '2026/12/4', '12:30', 'true', 'abc', '', '1-2'].map(XL.needsQuote),
+      [true, true, true, true, true, true, true, false, false, true]);
+
+    // 結合セル: コピー元 A1:A2 結合, B1, B2
+    const geoSrc = XL.makeGeometry([R('A1:A2')], null);
+    const grid = XL.extractGrid([['m', 'a'], [null, 'b']], [['General', 'General'], ['General', '@']], R('A1:B2'), geoSrc);
+    eq('extractGrid merged', grid.map((r) => r.map((x) => x.v)), [['m', 'a'], ['b']]);
+    eq('extractGrid format', grid[1][0].f, '@');
+
+    // 非表示行
+    const geoHidden = XL.makeGeometry([], [R('A1:B1'), R('A3:B3')]);
+    eq('extractGrid hidden', XL.extractGrid([[1, 2], [3, 4], [5, 6]], null, R('A1:B3'), geoHidden).map((r) => r.map((x) => x.v)), [[1, 2], [5, 6]]);
+
+    eq('flattenGrid h', XL.flattenGrid([[1, 2], [3]], false), [1, 2, 3]);
+    eq('flattenGrid v', XL.flattenGrid([[1, 2], [3, 4]], true), [1, 3, 2, 4]);
+
+    // 貼り付け先 C1:D6 (C1:D2, C3:D4, C5:D6 結合)
+    const geoDest = XL.makeGeometry([R('C1:D2'), R('C3:D4'), R('C5:D6')], null);
+    eq('planFill merged', cells(XL.planFill([R('C1:D6')], geoDest, false, 10)), ['C1', 'C3', 'C5']);
+    eq('planFill max', cells(XL.planFill([R('C1:D6')], geoDest, false, 2)), ['C1', 'C3']);
+    // 縦順 + 2行目非表示
+    const geoV = XL.makeGeometry([], [R('P1:Q1'), R('P3:Q3')]);
+    eq('planFill vertical hidden', cells(XL.planFill([R('P1:Q3')], geoV, true, 10)), ['P1', 'P3', 'Q1', 'Q3']);
+    eq('planFill horizontal', cells(XL.planFill([R('P1:Q3')], geoV, false, 10)), ['P1', 'Q1', 'P3', 'Q3']);
+    eq('planFill multi-area', cells(XL.planFill([R('A1:A2'), R('C1')], XL.makeGeometry([], null), false, 10)), ['A1', 'A2', 'C1']);
+
+    // 1セル起点：L1:M2, N1:N2, L3:M4, N3:N4 結合
+    const win = { r0: 0, c0: 11, r1: 40, c1: 30 };
+    const geoA = XL.makeGeometry([R('L1:M2'), R('N1:N2'), R('L3:M4'), R('N3:N4')], null);
+    const pa = XL.planAnchor({ r: 0, c: 11 }, [2, 2], geoA, win);
+    eq('planAnchor merged', pa.cells.map(cells), [['L1', 'N1'], ['L3', 'N3']]);
+    // 結合なし・行ごとに長さが違う
+    const pb = XL.planAnchor({ r: 0, c: 8 }, [2, 1], XL.makeGeometry([], null), { r0: 0, c0: 8, r1: 30, c1: 30 });
+    eq('planAnchor jagged', pb.cells.map(cells), [['I1', 'J1'], ['I2']]);
+    // 非表示行を飛ばす
+    const pc = XL.planAnchor({ r: 0, c: 0 }, [1, 1], XL.makeGeometry([], [R('A1:Z1'), R('A3:Z10')]), { r0: 0, c0: 0, r1: 9, c1: 25 });
+    eq('planAnchor hidden row', pc.cells.map(cells), [['A1'], ['A3']]);
+    // 範囲不足
+    eq('planAnchor incomplete', XL.planAnchor({ r: 0, c: 0 }, [1, 1, 1, 1], XL.makeGeometry([], null), { r0: 0, c0: 0, r1: 1, c1: 5 }).incomplete, true);
+    // 縦に結合した列の途中（右側が上の行から続く結合）を飛ばす
+    const pd = XL.planAnchor({ r: 0, c: 0 }, [2, 2], XL.makeGeometry([R('B1:B2')], null), { r0: 0, c0: 0, r1: 20, c1: 20 });
+    eq('planAnchor skip used merge', pd.cells.map(cells), [['A1', 'B1'], ['A2', 'C2']]);
+
+    // 条件選択の矩形まとめ
+    const props = [[1, 1, 0], [1, 1, 0], [0, 1, 1]];
+    eq('matchRects', XL.matchRects(props, R('B2:D4'), (x) => x === 1).map(XL.rectToAddress), ['B2:C3', 'C4:D4']);
+    eq('matchRects none', XL.matchRects([[0, 0]], R('A1:B1'), (x) => x === 1), []);
+
+    // 画像の配置
+    eq('fitRect keep wide', XL.fitRect(200, 100, { left: 54, top: 187.5, width: 108, height: 56.25 }, 'keep', 2), { left: 56, top: 189.625, width: 104, height: 52 });
+    eq('fitRect keep tall', XL.fitRect(100, 200, { left: 0, top: 0, width: 100, height: 100 }, 'keep', 0), { left: 25, top: 0, width: 50, height: 100 });
+    eq('fitRect stretch', XL.fitRect(10, 10, { left: 1, top: 2, width: 30, height: 20 }, 'stretch', 1), { left: 2, top: 3, width: 28, height: 18 });
+    eq('fitRect none', XL.fitRect(10, 20, { left: 1, top: 2, width: 30, height: 20 }, 'none', 0), { left: 1, top: 2, width: 10, height: 20 });
+  } catch (e) {
+    fail++;
+    out.push('ERROR ' + e.stack);
+  }
+  out.push(fail ? 'RESULT: ' + fail + ' FAILED' : 'RESULT: ALL PASSED');
+  document.getElementById('out').textContent = out.join('\n');
+})();
+</script>
+</body>
+</html>
