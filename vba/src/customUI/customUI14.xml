@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<customUI xmlns="http://schemas.microsoft.com/office/2009/07/customui">
+  <ribbon>
+    <tabs>
+      <tab id="tabExcelTools" label="便利ツール">
+
+        <group id="grpPdf" label="PDF">
+          <button id="btnPdf" label="PDF出力" size="large" imageMso="FileSaveAsPdfOrXps"
+                  onAction="Rb_PdfExport"
+                  screentip="PDF出力"
+                  supertip="シート・ブック・選択範囲をPDFに出力します。ファイル名の先頭に日付を自動で付けられます。"/>
+        </group>
+
+        <group id="grpImage" label="画像">
+          <button id="btnImage" label="画像貼り付け" size="large" imageMso="PictureInsertFromFile"
+                  onAction="Rb_ImagePaste"
+                  screentip="画像貼り付け"
+                  supertip="ウィンドウを開いている間、シートにドラッグ＆ドロップした画像を選択セルに合わせて配置します。"/>
+        </group>
+
+        <group id="grpSelect" label="条件選択">
+          <button id="btnSelFormulas" label="数式" imageMso="FunctionWizard" onAction="Rb_SelFormulas"
+                  supertip="数式が入ったセルを選択します。範囲選択中はその範囲内から探します。"/>
+          <button id="btnSelBlanks" label="空白セル" imageMso="TableDeleteCellsDialog" onAction="Rb_SelBlanks"
+                  supertip="空白セルを選択します。範囲選択中はその範囲内から探します。"/>
+          <button id="btnSelColored" label="色付き" imageMso="ShapeFillColorPicker" onAction="Rb_SelColored"
+                  supertip="背景色が設定されているセルを選択します。"/>
+          <button id="btnSelSameFill" label="同じ背景色" imageMso="CellFillColorPicker" onAction="Rb_SelSameFill"
+                  supertip="アクティブセルと同じ背景色のセルを選択します。"/>
+          <button id="btnSelSameFontColor" label="同じ文字色" imageMso="FontColorPicker" onAction="Rb_SelSameFontColor"
+                  supertip="アクティブセルと同じ文字色のセルを選択します。"/>
+          <button id="btnSelSameFontSize" label="同じ文字サイズ" imageMso="FontSizeIncrease" onAction="Rb_SelSameFontSize"
+                  supertip="アクティブセルと同じ文字サイズのセルを選択します。"/>
+        </group>
+
+        <group id="grpMergePaste" label="結合セル対応コピペ">
+          <button id="btnMergeCopy" label="コピー" size="large" imageMso="Copy" onAction="Rb_MergeCopy"
+                  supertip="選択範囲の値をコピーします。結合セルは1つの値として扱います。"/>
+          <button id="btnMergePaste" label="順番に貼り付け" size="large" imageMso="Paste" onAction="Rb_MergePaste"
+                  supertip="コピーした値を、結合セルを1マスとして順番に格納します。1セルだけ選択した場合はコピー元の形のまま展開します。Ctrl+Z で元に戻せます。"/>
+          <checkBox id="chkVertical" label="縦方向の順" onAction="Rb_VerticalOrder"
+                    getPressed="Rb_VerticalOrder_GetPressed"
+                    supertip="オンにすると、値を列ごと（上から下、次の列へ）の順番で格納します。"/>
+        </group>
+
+        <group id="grpWarp" label="数式の参照先">
+          <button id="btnWarp" label="参照先へワープ" size="large" imageMso="TracePrecedents" onAction="Rb_Warp"
+                  supertip="アクティブセルの数式が参照しているセルへ移動します。参照先が複数ある場合は一覧から選べます（別シート対応）。"/>
+          <button id="btnWarpBack" label="戻る" imageMso="GoLeftToRight" onAction="Rb_WarpBack"
+                  supertip="ワープする前のセルへ戻ります。"/>
+        </group>
+
+      </tab>
+    </tabs>
+  </ribbon>
+</customUI>
